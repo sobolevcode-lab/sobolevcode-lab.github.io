@@ -1,16 +1,14 @@
----
 
+---
 title: "Запуск SobolevCode Blog"
 description: "Почему я решил создать собственный технический блог и о чём собираюсь здесь писать."
 pubDate: 2026-12-14
 category: "Мысли и заметки"
 tags:
-
-- sobolevcode
-- blog
-- thoughts
-  draft: false
-
+  - sobolevcode
+  - blog
+  - thoughts
+draft: false
 ---
 
 ## Зачем нужен этот блог?
