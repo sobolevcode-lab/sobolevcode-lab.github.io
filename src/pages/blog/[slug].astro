@@ -1,3 +1,4 @@
+
 ---
 import { getCollection, render } from "astro:content";
 
@@ -290,6 +291,17 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
 
   .article-content :global(tbody tr:hover td) {
     background: #e6e3d9;
+  }
+
+  /* Изображения в статьях */
+
+  .article-content :global(img) {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    height: auto;
+    margin: 30px auto;
+    border-radius: 4px;
   }
 
   .article-content :global(blockquote) {
