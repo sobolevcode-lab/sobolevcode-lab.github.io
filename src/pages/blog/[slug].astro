@@ -27,6 +27,7 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={post.data.description} />
     <title>{post.data.title} — SobolevCode</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -39,10 +40,17 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     <main class="page">
       <header class="topbar">
         <a class="brand" href="/">SOBOLEV<span>CODE</span></a>
+
         <nav>
           <a href="/">Главная</a>
           <a class="active" href="/blog/">Блог</a>
-          <a href="https://github.com/sobolevcode" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a
+            href="https://github.com/sobolevcode"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub ↗
+          </a>
         </nav>
       </header>
 
@@ -53,10 +61,14 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
           <p class="eyebrow">{post.data.category}</p>
           <h1>{post.data.title}</h1>
           <p class="description">{post.data.description}</p>
+
           <div class="meta">
-            <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formattedDate}
+            </time>
             <span>SOBOLEVCODE JOURNAL</span>
           </div>
+
           {post.data.tags.length > 0 && (
             <div class="tags">
               {post.data.tags.map((tag) => <span>#{tag}</span>)}
@@ -88,7 +100,9 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     --line: #b9b9aa;
   }
 
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+  }
 
   body {
     margin: 0;
@@ -97,7 +111,10 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     font-family: "DM Sans", sans-serif;
   }
 
-  a { color: inherit; text-decoration: none; }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
   .page {
     width: min(965px, calc(100% - 40px));
@@ -119,16 +136,28 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     letter-spacing: .04em;
   }
 
-  .brand span { color: var(--clay); }
-  nav { display: flex; gap: 27px; }
+  .brand span {
+    color: var(--clay);
+  }
+
+  nav {
+    display: flex;
+    gap: 27px;
+  }
 
   nav a {
     color: var(--muted);
     font-size: 13px;
   }
 
-  nav a:hover, nav a.active { color: var(--forest); }
-  nav a.active { font-weight: 700; }
+  nav a:hover,
+  nav a.active {
+    color: var(--forest);
+  }
+
+  nav a.active {
+    font-weight: 700;
+  }
 
   .back {
     display: inline-block;
@@ -137,7 +166,9 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     font-size: 12px;
   }
 
-  .back:hover { color: var(--clay); }
+  .back:hover {
+    color: var(--clay);
+  }
 
   .article-header {
     padding: 25px 0 35px;
@@ -166,7 +197,8 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     line-height: 1.8;
   }
 
-  .meta, .tags {
+  .meta,
+  .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 12px 22px;
@@ -175,7 +207,10 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     text-transform: uppercase;
   }
 
-  .tags { margin-top: 18px; color: var(--clay); }
+  .tags {
+    margin-top: 18px;
+    color: var(--clay);
+  }
 
   .article-content {
     max-width: 720px;
@@ -192,10 +227,17 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     line-height: 1.25;
   }
 
-  .article-content :global(h2) { font-size: 30px; }
-  .article-content :global(h3) { font-size: 23px; }
+  .article-content :global(h2) {
+    font-size: 30px;
+  }
 
-  .article-content :global(p) { margin: 0 0 20px; }
+  .article-content :global(h3) {
+    font-size: 23px;
+  }
+
+  .article-content :global(p) {
+    margin: 0 0 20px;
+  }
 
   .article-content :global(a) {
     color: var(--forest);
@@ -210,7 +252,45 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     margin: 0 0 22px;
   }
 
-  .article-content :global(li) { padding-left: 5px; margin: 7px 0; }
+  .article-content :global(li) {
+    padding-left: 5px;
+    margin: 7px 0;
+  }
+
+  /* Таблицы в статьях */
+
+  .article-content :global(table) {
+    width: 100%;
+    margin: 28px 0;
+    border-collapse: collapse;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .article-content :global(th) {
+    padding: 13px 15px;
+    background: var(--forest);
+    color: var(--paper-light);
+    border: 1px solid var(--forest);
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .article-content :global(td) {
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    vertical-align: top;
+  }
+
+  .article-content :global(tbody tr:nth-child(even) td) {
+    background: #eeece2;
+  }
+
+  .article-content :global(tbody tr:hover td) {
+    background: #e6e3d9;
+  }
 
   .article-content :global(blockquote) {
     margin: 25px 0;
@@ -254,14 +334,39 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     font: 10px "IBM Plex Mono", monospace;
   }
 
-  footer a { color: var(--forest); }
+  footer a {
+    color: var(--forest);
+  }
 
   @media (max-width: 650px) {
-    .page { width: min(100% - 30px, 965px); }
-    .topbar { min-height: 66px; }
-    nav { gap: 14px; }
-    nav a { font-size: 12px; }
-    .article-content { padding-top: 30px; }
-    footer { font-size: 8px; }
+    .page {
+      width: min(100% - 30px, 965px);
+    }
+
+    .topbar {
+      min-height: 66px;
+    }
+
+    nav {
+      gap: 14px;
+    }
+
+    nav a {
+      font-size: 12px;
+    }
+
+    .article-content {
+      padding-top: 30px;
+    }
+
+    .article-content :global(table) {
+      display: block;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    footer {
+      font-size: 8px;
+    }
   }
 </style>
