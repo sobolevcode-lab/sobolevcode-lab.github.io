@@ -1,43 +1,292 @@
-# Astro Starter Kit: Minimal
+# SobolevCode — памятка по управлению сайтом
 
-```sh
-npm create astro@latest -- --template minimal
+**Адрес сайта:** https://sobolevcode-lab.github.io/  
+**Папка проекта:** `F:\sobolevcode`  
+**GitHub:** https://github.com/sobolevcode-lab/sobolevcode-lab.github.io
+
+---
+
+## 1. Как запустить сайт на компьютере
+
+1. Открой VS Code.
+2. Открой папку `F:\sobolevcode`.
+3. Открой терминал: `Terminal → New Terminal`.
+4. Выполни:
+
+```powershell
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+В терминале появится локальный адрес:
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+http://localhost:4321/
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Открой его в браузере. Это локальная версия сайта — изменения можно проверять до публикации.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Чтобы остановить сервер, нажми `Ctrl + C` в терминале.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## 2. Как добавить новую статью
 
-## 🧞 Commands
+Все статьи находятся здесь:
 
-All commands are run from the root of the project, from a terminal:
+```text
+src/content/blog/
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Создай новый файл с расширением `.md`.
 
-## 👀 Want to learn more?
+Например:
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+```text
+my-new-article.md
+```
+
+Название файла станет частью адреса статьи:
+
+```text
+https://sobolevcode-lab.github.io/blog/my-new-article/
+```
+
+### Шаблон новой статьи
+
+Скопируй этот шаблон и заполни своими данными:
+
+```md
+---
+title: "Название статьи"
+description: "Краткое описание публикации."
+pubDate: 2026-12-15
+category: "Проекты и код"
+tags:
+  - разработка
+  - проекты
+draft: false
+---
+
+# Название статьи
+
+Вступление. Расскажи, о чём эта статья.
+
+## Первый раздел
+
+Текст статьи.
+
+## Второй раздел
+
+Продолжение статьи.
+
+## Заключение
+
+Подведи итоги.
+```
+
+**Важно:** не меняй отступы в YAML-блоке. Поля `title`, `description`, `pubDate`, `category`, `tags` и `draft` должны располагаться на верхнем уровне, а не внутри друг друга.
+
+### Доступные категории
+
+- `Проекты и код` — разработки, программирование, GitHub, собственные проекты.
+- `Опыт и решения` — инструкции, решение проблем, технический опыт.
+- `Инструменты` — программы, сервисы, AI, приложения.
+- `Мысли и заметки` — личные наблюдения, идеи и размышления.
+
+Названия категорий нужно писать точно, как указано выше.
+
+## 3. Как оформить статью в Markdown
+
+```md
+# Заголовок первого уровня
+
+## Заголовок второго уровня
+
+### Заголовок третьего уровня
+
+**Жирный текст**
+
+*Курсив*
+
+~~Зачёркнутый текст~~
+
+[Ссылка на сайт](https://example.com)
+
+- Первый пункт
+- Второй пункт
+- Третий пункт
+
+1. Первый шаг
+2. Второй шаг
+
+> Важная цитата или примечание.
+```
+
+### Таблицы
+
+```md
+| Название | Описание | Статус |
+|---|---|---|
+| Проект A | Первый проект | Готов |
+| Проект B | Второй проект | В работе |
+```
+
+### Блоки кода
+
+````md
+```javascript
+console.log("Hello, SobolevCode!");
+```
+````
+
+## 4. Как добавить изображение
+
+1. Открой папку `public`.
+2. Создай внутри папку `images`, если её ещё нет.
+3. Положи туда изображение.
+
+Например:
+
+```text
+public/images/my-image.png
+```
+
+В статье вставь:
+
+```md
+![Описание изображения](/images/my-image.png)
+```
+
+Путь начинается с `/images/`, а не с `public/`.
+
+## 5. Как опубликовать изменения
+
+Это основная последовательность действий после создания статьи или редактирования сайта.
+
+### Шаг 1. Проверить локальную версию
+
+```powershell
+npm run dev
+```
+
+Открой сайт и проверь, что всё выглядит правильно.
+
+### Шаг 2. Проверить сборку
+
+```powershell
+npm run build
+```
+
+Если сборка завершилась успешно — можно публиковать.
+
+### Шаг 3. Отправить изменения на GitHub
+
+```powershell
+git add .
+git commit -m "Add new blog article"
+git push
+```
+
+Готово! GitHub Actions автоматически соберёт и опубликует сайт.
+
+Обычно нужно немного подождать, пока завершится сборка и деплой.
+
+## 6. Полезные команды Git
+
+| Команда | Что делает |
+|---|---|
+| `git status` | Показывает изменённые файлы |
+| `git add .` | Добавляет изменения для коммита |
+| `git commit -m "Текст"` | Сохраняет изменения в истории |
+| `git push` | Отправляет изменения на GitHub |
+| `git pull` | Получает изменения с GitHub |
+| `git log --oneline` | Показывает историю коммитов |
+| `git remote -v` | Показывает адрес удалённого репозитория |
+
+**Совет:** если меняешь файлы непосредственно на GitHub, перед следующей работой на компьютере выполни `git pull`.
+
+## 7. Где что находится в проекте
+
+```text
+sobolevcode/
+│
+├── public/
+│   ├── favicon.svg
+│   ├── favicon.ico
+│   └── images/
+│
+├── src/
+│   ├── content/
+│   │   └── blog/          ← СТАТЬИ
+│   │
+│   ├── pages/
+│   │   ├── index.astro    ← ГЛАВНАЯ
+│   │   └── blog/
+│   │       └── [slug].astro ← СТРАНИЦА СТАТЬИ
+│   │
+│   └── content.config.ts  ← НАСТРОЙКИ СТАТЕЙ
+│
+├── .github/
+│   └── workflows/
+│       └── deploy.yml     ← АВТОДЕПЛОЙ
+│
+├── astro.config.mjs       ← НАСТРОЙКИ ASTRO
+├── package.json
+└── .gitignore
+```
+
+## 8. Если что-то пошло не так
+
+**Сайт не запускается**
+
+Проверь, что находишься в папке проекта:
+
+```powershell
+cd F:\sobolevcode
+npm run dev
+```
+
+**Статья не появляется**
+
+Проверь:
+- Файл находится в `src/content/blog/`.
+- Расширение файла `.md`.
+- Все обязательные поля заполнены.
+- Название категории совпадает с разрешённым.
+- `draft: false` находится на верхнем уровне YAML.
+
+**Ошибка при сборке**
+
+Выполни:
+
+```powershell
+npm run build
+```
+
+Прочитай сообщение об ошибке в терминале. Оно обычно указывает файл и строку, где возникла проблема.
+
+**Изменения не появились на сайте**
+
+1. Открой GitHub.
+2. Перейди в репозиторий.
+3. Открой вкладку Actions.
+4. Проверь последний запуск Deploy to GitHub Pages.
+5. Если он завершился успешно, обнови сайт в браузере.
+
+---
+
+## 9. Главное, что нужно запомнить
+
+Для обычной публикации статьи достаточно:
+
+1. Создать `.md` в `src/content/blog/`.
+2. Написать статью.
+3. Проверить через `npm run dev`.
+4. Выполнить `npm run build`.
+5. Выполнить `git add .`.
+6. Выполнить `git commit -m "Add new blog article"`.
+7. Выполнить `git push`.
+
+**И всё.** Никакого WordPress, ручной загрузки файлов на хостинг или отдельной публикации через CMS.
+
+---
+
+*SobolevCode — личный технический блог. Astro + Markdown + GitHub Pages.*
