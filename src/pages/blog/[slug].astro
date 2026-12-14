@@ -1,0 +1,267 @@
+---
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const formattedDate = new Intl.DateTimeFormat("ru-RU", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(post.data.pubDate);
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={post.data.description} />
+    <title>{post.data.title} — SobolevCode</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <a class="brand" href="/">SOBOLEV<span>CODE</span></a>
+        <nav>
+          <a href="/">Главная</a>
+          <a class="active" href="/blog/">Блог</a>
+          <a href="https://github.com/sobolevcode" target="_blank" rel="noreferrer">GitHub ↗</a>
+        </nav>
+      </header>
+
+      <a class="back" href="/blog/">← Назад к публикациям</a>
+
+      <article>
+        <header class="article-header">
+          <p class="eyebrow">{post.data.category}</p>
+          <h1>{post.data.title}</h1>
+          <p class="description">{post.data.description}</p>
+          <div class="meta">
+            <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+            <span>SOBOLEVCODE JOURNAL</span>
+          </div>
+          {post.data.tags.length > 0 && (
+            <div class="tags">
+              {post.data.tags.map((tag) => <span>#{tag}</span>)}
+            </div>
+          )}
+        </header>
+
+        <div class="article-content">
+          <Content />
+        </div>
+      </article>
+
+      <footer>
+        <span>© {new Date().getFullYear()} SOBOLEVCODE</span>
+        <a href="/blog/">ВСЕ ПУБЛИКАЦИИ ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  :root {
+    --paper: #f3f0e7;
+    --paper-light: #faf8f1;
+    --ink: #202923;
+    --forest: #263d34;
+    --clay: #c77b5d;
+    --muted: #737b70;
+    --line: #b9b9aa;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans", sans-serif;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .page {
+    width: min(965px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+
+  .topbar {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    font-family: "Oswald", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  .brand span { color: var(--clay); }
+  nav { display: flex; gap: 27px; }
+
+  nav a {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  nav a:hover, nav a.active { color: var(--forest); }
+  nav a.active { font-weight: 700; }
+
+  .back {
+    display: inline-block;
+    margin: 35px 0 30px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .back:hover { color: var(--clay); }
+
+  .article-header {
+    padding: 25px 0 35px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    margin: 0 0 18px;
+    color: var(--clay);
+    font: 10px "IBM Plex Mono", monospace;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 800px;
+    margin: 0;
+    font: 600 clamp(40px, 8vw, 68px)/1.08 "Oswald", sans-serif;
+  }
+
+  .description {
+    max-width: 650px;
+    margin: 20px 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .meta, .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    color: var(--muted);
+    font: 10px "IBM Plex Mono", monospace;
+    text-transform: uppercase;
+  }
+
+  .tags { margin-top: 18px; color: var(--clay); }
+
+  .article-content {
+    max-width: 720px;
+    padding: 42px 0 75px;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  .article-content :global(h2),
+  .article-content :global(h3) {
+    margin: 38px 0 14px;
+    font-family: "Oswald", sans-serif;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .article-content :global(h2) { font-size: 30px; }
+  .article-content :global(h3) { font-size: 23px; }
+
+  .article-content :global(p) { margin: 0 0 20px; }
+
+  .article-content :global(a) {
+    color: var(--forest);
+    text-decoration: underline;
+    text-decoration-color: var(--clay);
+    text-underline-offset: 3px;
+  }
+
+  .article-content :global(ul),
+  .article-content :global(ol) {
+    padding-left: 24px;
+    margin: 0 0 22px;
+  }
+
+  .article-content :global(li) { padding-left: 5px; margin: 7px 0; }
+
+  .article-content :global(blockquote) {
+    margin: 25px 0;
+    padding: 5px 0 5px 20px;
+    border-left: 3px solid var(--clay);
+    color: var(--muted);
+  }
+
+  .article-content :global(pre) {
+    overflow-x: auto;
+    margin: 25px 0;
+    padding: 20px;
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    font: 12px/1.7 "IBM Plex Mono", monospace;
+  }
+
+  .article-content :global(code) {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .9em;
+  }
+
+  .article-content :global(:not(pre) > code) {
+    padding: 2px 5px;
+    background: #e6e3d9;
+  }
+
+  .article-content :global(hr) {
+    margin: 35px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 23px 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font: 10px "IBM Plex Mono", monospace;
+  }
+
+  footer a { color: var(--forest); }
+
+  @media (max-width: 650px) {
+    .page { width: min(100% - 30px, 965px); }
+    .topbar { min-height: 66px; }
+    nav { gap: 14px; }
+    nav a { font-size: 12px; }
+    .article-content { padding-top: 30px; }
+    footer { font-size: 8px; }
+  }
+</style>
