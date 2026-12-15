@@ -1,0 +1,98 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title: string;
+  ogTitle?: string;
+  description: string;
+  activeNav?: "home" | "blog";
+  headerBordered?: boolean;
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article";
+  pubDate?: Date;
+  category?: string;
+  tags?: string[];
+}
+
+const {
+  title,
+  ogTitle = title,
+  description,
+  activeNav,
+  headerBordered = false,
+  image = "/images/blog-cover.webp",
+  imageAlt = ogTitle,
+  type = "website",
+  pubDate,
+  category,
+  tags = [],
+} = Astro.props;
+
+const site = Astro.site ?? new URL("https://sobolevcode-lab.github.io");
+const canonicalURL = new URL(Astro.url.pathname, site);
+const ogImageURL = image ? new URL(image, site) : null;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#f3f0e7" />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph (Telegram, VK, Discord) -->
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="SobolevCode" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    {ogImageURL && (
+      <>
+        <meta property="og:image" content={ogImageURL} />
+        <meta property="og:image:alt" content={imageAlt} />
+      </>
+    )}
+
+    {type === "article" && pubDate && (
+      <meta property="article:published_time" content={pubDate.toISOString()} />
+    )}
+    {type === "article" && category && (
+      <meta property="article:section" content={category} />
+    )}
+    {type === "article" &&
+      tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+    <!-- Крупная карточка превью -->
+    <meta
+      name="twitter:card"
+      content={ogImageURL ? "summary_large_image" : "summary"}
+    />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="page">
+      <Header activeNav={activeNav} bordered={headerBordered} />
+      <slot />
+      <Footer />
+    </main>
+  </body>
+</html>

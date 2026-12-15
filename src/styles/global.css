@@ -1,0 +1,72 @@
+:root {
+  --paper: #f3f0e7;
+  --paper-light: #faf8f1;
+  --ink: #202923;
+  --forest: #263d34;
+  --forest-deep: #1d3029;
+  --sage: #a9b8a5;
+  --sage-light: #dce3d6;
+  --clay: #c77b5d;
+  --muted: #737b70;
+  --line: #b9b9aa;
+  --white: #fffdf7;
+  --sans: "DM Sans", Arial, sans-serif;
+  --display: "Oswald", Impact, sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 48px 22px 38px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--clay);
+}
+
+.page {
+  width: min(100%, 965px);
+  margin: 0 auto;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 28px 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  body {
+    padding: 22px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

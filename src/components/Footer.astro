@@ -1,0 +1,52 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="contact-row">
+  <div>© {year} SobolevCode</div>
+  <nav class="contact-links" aria-label="Контакты и ресурсы">
+    <a href="https://github.com/sobolevcode" target="_blank" rel="noopener noreferrer">
+      GitHub ↗
+    </a>
+    <a href="https://t.me/sobolevcode" target="_blank" rel="noopener noreferrer">
+      Telegram ↗
+    </a>
+    <a href="https://t.me/sobolevcodechat" target="_blank" rel="noopener noreferrer">
+      Чат ↗
+    </a>
+  </nav>
+</footer>
+
+<style>
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 13px;
+    border-top: 1px solid #c9c8bb;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .contact-links a {
+    color: #59675c;
+  }
+
+  .contact-links a:hover {
+    color: var(--clay);
+  }
+
+  @media (max-width: 420px) {
+    .contact-row {
+      flex-direction: column;
+    }
+  }
+</style>

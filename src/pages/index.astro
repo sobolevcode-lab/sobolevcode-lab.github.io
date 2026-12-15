@@ -1,882 +1,838 @@
-
 ---
 import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
 
 const year = new Date().getFullYear();
 const repoUrl = "https://sobolevcode.github.io/repo.json";
 
 const latestPosts = (await getCollection("blog", ({ data }) => !data.draft))
-    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-    .slice(0, 2);
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 2);
 
 const formatDate = (date: Date) =>
-    new Intl.DateTimeFormat("ru-RU", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    }).format(date);
+  new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
 ---
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SobolevCode — проекты, технологии и разработка</title>
-    <meta name="description" content="SobolevCode — открытые проекты, инструменты для LG webOS, разработки, эксперименты с ИИ и технический блог." />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#f3f0e7" />
-    <link rel="canonical" href="https://sobolevcode.github.io/" />
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ru_RU" />
-    <meta property="og:site_name" content="SobolevCode" />
-    <meta property="og:title" content="SobolevCode — проекты и технологии" />
-    <meta property="og:description" content="Проекты, разработка, искусственный интеллект и технологии." />
-    <meta property="og:url" content="https://sobolevcode.github.io/" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-    <style>
-        :root {
-            --paper: #f3f0e7;
-            --paper-light: #faf8f1;
-            --ink: #202923;
-            --forest: #263d34;
-            --forest-deep: #1d3029;
-            --sage: #a9b8a5;
-            --sage-light: #dce3d6;
-            --clay: #c77b5d;
-            --muted: #737b70;
-            --line: #b9b9aa;
-            --white: #fffdf7;
-            --sans: "DM Sans", Arial, sans-serif;
-            --display: "Oswald", Impact, sans-serif;
-            --mono: "IBM Plex Mono", monospace;
-        }
-
-        * { box-sizing: border-box; }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            min-height: 100vh;
-            margin: 0;
-            padding: 48px 22px 38px;
-            color: var(--ink);
-            background: var(--paper);
-            font-family: var(--sans);
-            font-size: 14px;
-            line-height: 1.55;
-        }
-
-        a { color: inherit; text-decoration: none; }
-        a:hover { color: var(--clay); }
-
-        .page {
-            width: min(100%, 965px);
-            margin: 0 auto;
-        }
-
-        .brandbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 13px;
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--forest);
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: .02em;
-        }
-
-        .brand-mark {
-            display: grid;
-            width: 25px;
-            height: 25px;
-            place-items: center;
-            border-radius: 50%;
-            color: var(--paper);
-            background: var(--forest);
-            font: 500 12px var(--mono);
-        }
-
-        .brand-right {
-            display: flex;
-            align-items: center;
-            gap: 23px;
-        }
-
-        .main-nav {
-            display: flex;
-            align-items: center;
-            gap: 17px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .main-nav a.active { color: var(--clay); }
-
-        .brand-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--muted);
-            font: 400 10px var(--mono);
-            letter-spacing: .08em;
-            text-transform: uppercase;
-        }
-
-        .brand-status::before {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #789477;
-            content: "";
-        }
-
-        .hero {
-            position: relative;
-            min-height: 178px;
-            display: flex;
-            align-items: center;
-            padding: 27px 30px;
-            overflow: hidden;
-            border: 1px solid var(--ink);
-            background: var(--sage);
-        }
-
-        .hero::before {
-            position: absolute;
-            top: -90px;
-            right: 8%;
-            width: 300px;
-            height: 300px;
-            border: 1px solid rgba(38,61,52,.18);
-            border-radius: 50%;
-            box-shadow: 0 0 0 24px rgba(38,61,52,.035), 0 0 0 50px rgba(38,61,52,.025);
-            content: "";
-        }
-
-        .hero::after {
-            position: absolute;
-            right: 0;
-            bottom: 0;
-            width: 42%;
-            height: 100%;
-            background-image: radial-gradient(rgba(38,61,52,.22) .8px, transparent .8px);
-            background-size: 6px 6px;
-            opacity: .32;
-            mask-image: linear-gradient(90deg, transparent, black);
-            content: "";
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 1;
-            max-width: 690px;
-        }
-
-        .hero-kicker {
-            margin: 0 0 8px;
-            color: var(--forest);
-            font: 500 10px var(--mono);
-            letter-spacing: .13em;
-            text-transform: uppercase;
-        }
-
-        h1 {
-            margin: 0;
-            color: var(--forest-deep);
-            font: 600 clamp(42px, 8vw, 76px)/.98 var(--display);
-            letter-spacing: -.025em;
-            text-transform: uppercase;
-        }
-
-        h1 span { color: var(--clay); }
-
-        .hero-subtitle {
-            margin: 12px 0 0;
-            color: #344b40;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .hero-index {
-            position: absolute;
-            right: 26px;
-            bottom: 18px;
-            z-index: 1;
-            color: rgba(38,61,52,.72);
-            font: 400 10px var(--mono);
-            letter-spacing: .1em;
-        }
-
-        .columns {
-            display: grid;
-            grid-template-columns: minmax(0, .92fr) minmax(0, 1.72fr);
-            gap: 13px;
-            margin-top: 32px;
-            align-items: stretch;
-        }
-
-        .card {
-            min-width: 0;
-            border: 1px solid var(--ink);
-        }
-
-        .about-card {
-            display: flex;
-            flex-direction: column;
-            padding: 22px;
-            background: var(--paper-light);
-        }
-
-        .project-card {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            padding: 23px;
-            color: var(--white);
-            background: var(--forest-deep);
-        }
-
-        .card-label {
-            margin: 0 0 8px;
-            color: var(--clay);
-            font: 500 10px var(--mono);
-            letter-spacing: .09em;
-            text-transform: uppercase;
-        }
-
-        .card-title {
-            margin: 0 0 12px;
-            font: 500 clamp(26px, 3.6vw, 36px)/1.05 var(--display);
-            letter-spacing: -.015em;
-            text-transform: uppercase;
-        }
-
-        .about-card .card-title { color: var(--ink); }
-
-        .intro {
-            margin: 0 0 16px;
-            color: #626c62;
-            font-size: 12px;
-        }
-
-        .feature-list {
-            display: grid;
-            gap: 8px;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .feature-list li {
-            display: grid;
-            grid-template-columns: 15px 1fr;
-            gap: 7px;
-            align-items: start;
-            color: #4e5b51;
-            font-size: 11.5px;
-        }
-
-        .feature-list li::before {
-            color: #789477;
-            content: "✓";
-            font-weight: 700;
-        }
-
-        .repo-block {
-            margin-top: auto;
-            padding-top: 21px;
-        }
-
-        .repo-caption {
-            margin: 0 0 7px;
-            color: var(--muted);
-            font: 400 9px var(--mono);
-            letter-spacing: .06em;
-            text-transform: uppercase;
-        }
-
-        .repo-address {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 8px;
-            border: 1px solid #d1d0c4;
-            background: #f3f1e8;
-        }
-
-        .repo-address code {
-            min-width: 0;
-            flex: 1;
-            overflow-wrap: anywhere;
-            color: var(--forest);
-            font: 400 9px var(--mono);
-        }
-
-        .copy-button {
-            flex: 0 0 auto;
-            padding: 6px 8px;
-            border: 1px solid var(--forest);
-            color: var(--forest);
-            background: transparent;
-            font: 500 9px var(--mono);
-            cursor: pointer;
-        }
-
-        .copy-button:hover { color: var(--white); background: var(--forest); }
-
-        .mirror {
-            margin: 8px 0 0;
-            color: var(--muted);
-            font-size: 10px;
-            overflow-wrap: anywhere;
-        }
-
-        .mirror a { text-decoration: underline; }
-
-        .contacts-block {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid #d1d0c4;
-        }
-
-        .contacts-list {
-            display: grid;
-            gap: 6px;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .contacts-list a {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 10px;
-            color: #4e5b51;
-            font-size: 11px;
-        }
-
-        .contacts-list a span:last-child {
-            color: var(--forest);
-            font: 400 10px var(--mono);
-            text-align: right;
-        }
-
-        .project-card::after {
-            position: absolute;
-            top: 18px;
-            right: 20px;
-            width: 110px;
-            height: 110px;
-            border: 1px solid rgba(220,227,214,.12);
-            border-radius: 50%;
-            box-shadow: 0 0 0 15px rgba(220,227,214,.025), 0 0 0 30px rgba(220,227,214,.02);
-            content: "";
-            pointer-events: none;
-        }
-
-        .project-head {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 14px;
-        }
-
-        .project-card .card-label { color: #c7a08c; }
-
-        .project-card .card-title {
-            margin-bottom: 5px;
-            color: var(--white);
-            font-size: clamp(32px, 4vw, 43px);
-        }
-
-        .version {
-            padding: 5px 8px;
-            border: 1px solid rgba(220,227,214,.24);
-            color: #d8e0d5;
-            font: 400 9px var(--mono);
-        }
-
-        .project-meta {
-            position: relative;
-            z-index: 1;
-            margin: 5px 0 15px;
-            color: #b6c6b8;
-            font: 400 10px var(--mono);
-            line-height: 1.8;
-        }
-
-        .project-description {
-            position: relative;
-            z-index: 1;
-            max-width: 420px;
-            margin: 0 0 14px;
-            color: #e0e7dc;
-            font-size: 12px;
-        }
-
-        .project-list {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            gap: 7px;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .project-list li {
-            display: flex;
-            gap: 8px;
-            color: #c8d3c8;
-            font-size: 11px;
-        }
-
-        .project-list li::before {
-            color: #c7a08c;
-            content: "✓";
-        }
-
-        .requirements {
-            position: relative;
-            z-index: 1;
-            margin: 12px 0 0;
-            color: #a8b9aa;
-            font-size: 10px;
-        }
-
-        .requirements a { color: #d9c1b1; text-decoration: underline; }
-
-        .project-actions {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 15px;
-            margin-top: auto;
-            padding-top: 19px;
-        }
-
-        .project-actions a {
-            color: var(--white);
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .project-actions .download-link {
-            display: flex;
-            flex: 1 1 100%;
-            min-height: 39px;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 12px;
-            color: var(--forest-deep);
-            background: var(--sage-light);
-        }
-
-        .project-actions .download-link:hover {
-            color: var(--forest-deep);
-            background: #edf0e7;
-        }
-
-        /* Последние публикации */
-
-        .journal-section {
-            margin-top: 32px;
-        }
-
-        .journal-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 14px;
-        }
-
-        .journal-title {
-            margin: 0;
-            color: var(--ink);
-            font: 500 25px/1.2 var(--display);
-        }
-
-        .journal-label {
-            color: var(--muted);
-            font: 400 9px var(--mono);
-            letter-spacing: .08em;
-            text-transform: uppercase;
-        }
-
-        .journal-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px;
-        }
-
-        .journal-card {
-            min-width: 0;
-            min-height: 175px;
-            display: flex;
-            flex-direction: column;
-            padding: 19px;
-            border: 1px solid var(--line);
-            color: var(--ink);
-            background: var(--paper-light);
-            transition: border-color .2s, transform .2s, background .2s;
-        }
-
-        .journal-card:hover {
-            border-color: var(--forest);
-            color: var(--ink);
-            background: var(--white);
-            transform: translateY(-2px);
-        }
-
-        .journal-card:focus-visible {
-            outline: 2px solid var(--forest);
-            outline-offset: 3px;
-        }
-
-        .journal-meta {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 7px;
-            color: var(--muted);
-            font: 400 9px var(--mono);
-            text-transform: uppercase;
-        }
-
-        .journal-category { color: var(--clay); }
-
-        .journal-card h3 {
-            margin: 18px 0 8px;
-            font: 500 23px/1.2 var(--display);
-        }
-
-        .journal-card p {
-            margin: 0 0 18px;
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.7;
-        }
-
-        .journal-bottom {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: auto;
-        }
-
-        .journal-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            color: var(--muted);
-            font: 400 9px var(--mono);
-        }
-
-        .journal-read {
-            flex-shrink: 0;
-            color: var(--forest);
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .journal-read span { color: var(--clay); }
-
-        .journal-footer {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 13px;
-        }
-
-        .journal-all {
-            color: var(--forest);
-            font: 500 10px var(--mono);
-            letter-spacing: .05em;
-        }
-
-        .journal-all:hover { color: var(--clay); }
-
-        .contact-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 22px;
-            padding-top: 13px;
-            border-top: 1px solid #c9c8bb;
-            color: var(--muted);
-            font-size: 10px;
-        }
-
-        .contact-links { display: flex; flex-wrap: wrap; gap: 14px; }
-        .contact-links a { color: #59675c; }
-
-        .toast {
-            position: fixed;
-            right: 18px;
-            bottom: 18px;
-            z-index: 5;
-            padding: 10px 14px;
-            border: 1px solid var(--forest);
-            color: var(--white);
-            background: var(--forest);
-            font: 400 11px var(--mono);
-            opacity: 0;
-            transform: translateY(8px);
-            pointer-events: none;
-            transition: .2s ease;
-        }
-
-        .toast.show { opacity: 1; transform: translateY(0); }
-
-        @keyframes appear {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 700px) {
-            body { padding: 28px 15px; }
-            .columns { grid-template-columns: 1fr; margin-top: 18px; }
-            .repo-block { margin-top: 18px; }
-            .project-card { min-height: 350px; }
-            .hero { min-height: 155px; padding: 24px 21px; }
-            .hero-index { right: 16px; bottom: 12px; }
-            .brand-right { gap: 12px; }
-            .brand-status { display: none; }
-            .journal-section { margin-top: 25px; }
-        }
-
-        @media (max-width: 600px) {
-            .journal-grid { grid-template-columns: 1fr; }
-            .journal-card { min-height: 160px; }
-        }
-
-        @media (max-width: 420px) {
-            body { padding: 22px 12px; }
-            .main-nav { gap: 11px; font-size: 10px; }
-            .hero { min-height: 145px; }
-            h1 { font-size: clamp(39px, 12vw, 54px); }
-            .about-card, .project-card { padding: 18px; }
-            .project-card::after { right: 10px; width: 80px; height: 80px; }
-            .contact-row { flex-direction: column; }
-            .journal-card { padding: 17px; }
-            .journal-heading { align-items: baseline; }
-            .journal-title { font-size: 23px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                scroll-behavior: auto !important;
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <main class="page">
-        <div class="brandbar">
-            <a class="brand" href="/" aria-label="SobolevCode — главная">
-                <span class="brand-mark">S</span>
-                <span>SobolevCode</span>
+<BaseLayout
+  title="SobolevCode — проекты, технологии и разработка"
+  description="SobolevCode — открытые проекты, инструменты для LG webOS, разработки, эксперименты с ИИ и технический блог."
+  activeNav="home"
+>
+  <header class="hero">
+    <div class="hero-content">
+      <p class="hero-kicker">Open source · Software · webOS</p>
+      <h1>Создаю <span>полезное.</span></h1>
+      <p class="hero-subtitle">
+        Проекты, инструменты и решения для повседневных задач.
+      </p>
+    </div>
+    <div class="hero-index">SC / 001 — {year}</div>
+  </header>
+
+  <div class="columns">
+    <section class="card about-card" aria-labelledby="about-title">
+      <p class="card-label">01 / About & repository</p>
+      <h2 class="card-title" id="about-title">Открытая <br />разработка</h2>
+      <p class="intro">
+        SobolevCode — пространство моих проектов и инструментов. Основное
+        направление — приложения и решения для LG Smart TV на webOS.
+      </p>
+
+      <ul class="feature-list">
+        <li>Открытые исходники и проекты</li>
+        <li>Утилиты для LG webOS</li>
+        <li>Репозиторий приложений Homebrew</li>
+        <li>Обновления и новые релизы на GitHub</li>
+      </ul>
+
+      <div class="repo-block">
+        <p class="repo-caption">Homebrew Channel · Repository URL</p>
+        <div class="repo-address">
+          <code id="repo-url">{repoUrl}</code>
+          <button class="copy-button" id="copy-repo" type="button">COPY</button>
+        </div>
+        <p class="mirror">
+          Зеркало:{" "}
+          <a
+            href="https://sobolevcode.vercel.app/repo.json"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            sobolevcode.vercel.app/repo.json
+          </a>
+        </p>
+      </div>
+
+      <div class="contacts-block">
+        <p class="repo-caption">Контакты и ресурсы</p>
+        <ul class="contacts-list">
+          <li>
+            <a
+              href="https://github.com/sobolevcode"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <span>github.com/sobolevcode ↗</span>
             </a>
+          </li>
+          <li>
+            <a
+              href="https://t.me/sobolevcode"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Telegram-канал</span>
+              <span>@sobolevcode ↗</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://t.me/sobolevcodechat"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Чат в Telegram</span>
+              <span>@sobolevcodechat ↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-            <div class="brand-right">
-                <nav class="main-nav" aria-label="Основная навигация">
-                    <a href="/" class="active">Главная</a>
-                    <a href="/blog/">Блог</a>
-                </nav>
-                <div class="brand-status">Independent developer</div>
-            </div>
+    <section class="card project-card" id="projects" aria-labelledby="project-title">
+      <div class="project-head">
+        <div>
+          <p class="card-label">02 / Featured project</p>
+          <h2 class="card-title" id="project-title">ProxyTune</h2>
+        </div>
+        <span class="version">v2.4.0</span>
+      </div>
+
+      <p class="project-meta">
+        LG webOS 4.0+ &nbsp;·&nbsp; ROOT &nbsp;·&nbsp; JSON &nbsp;·&nbsp; AWG
+      </p>
+      <p class="project-description">
+        Менеджер сетевых конфигураций и подписок для телевизоров LG Smart TV с
+        удобным управлением со смартфона.
+      </p>
+
+      <ul class="project-list">
+        <li>Управление сетевыми профилями</li>
+        <li>Поддержка JSON-профилей и подписок</li>
+        <li>Поддержка AmneziaWG</li>
+        <li>Управление с мобильного устройства</li>
+      </ul>
+
+      <p class="requirements">
+        Требования: webOS 4.0+ и Root (<a
+          href="https://cani.rootmy.tv/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >проверить совместимость</a>). Рекомендуется отключить IPv6 и указать DNS 1.1.1.1.
+      </p>
+
+      <div class="project-actions">
+        <a
+          href="https://github.com/sobolevcode/ProxyTune"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+        <a
+          href="https://github.com/sobolevcode/ProxyTune/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Все релизы ↗
+        </a>
+        <a
+          class="download-link"
+          href="https://github.com/sobolevcode/ProxyTune/releases/download/v2.4.0/com.proxytune_2.4.0_all.ipk"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Скачать ProxyTune v2.4.0 (.ipk)</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <section class="journal-section" aria-labelledby="journal-title">
+    <div class="journal-heading">
+      <h2 class="journal-title" id="journal-title">Последние публикации</h2>
+      <span class="journal-label">03 / Journal</span>
+    </div>
+
+    {latestPosts.length > 0 ? (
+      <>
+        <div class="journal-grid">
+          {latestPosts.map((post) => (
+            <a
+              class="journal-card"
+              href={`/blog/${post.id}/`}
+              aria-label={`Читать статью: ${post.data.title}`}
+            >
+              <div class="journal-meta">
+                <span class="journal-category">{post.data.category}</span>
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </div>
+
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+
+              <div class="journal-bottom">
+                <div class="journal-tags">
+                  {post.data.tags.slice(0, 3).map((tag) => (
+                    <span>#{tag}</span>
+                  ))}
+                </div>
+                <span class="journal-read">Читать <span>↗</span></span>
+              </div>
+            </a>
+          ))}
         </div>
 
-        <header class="hero">
-            <div class="hero-content">
-                <p class="hero-kicker">Open source · Software · webOS</p>
-                <h1>Создаю <span>полезное.</span></h1>
-                <p class="hero-subtitle">Проекты, инструменты и решения для повседневных задач.</p>
-            </div>
-            <div class="hero-index">SC / 001 — {year}</div>
-        </header>
-
-        <div class="columns">
-            <section class="card about-card" aria-labelledby="about-title">
-                <p class="card-label">01 / About & repository</p>
-                <h2 class="card-title" id="about-title">Открытая<br />разработка</h2>
-                <p class="intro">SobolevCode — пространство моих проектов и инструментов. Основное направление — приложения и решения для LG Smart TV на webOS.</p>
-
-                <ul class="feature-list">
-                    <li>Открытые исходники и проекты</li>
-                    <li>Утилиты для LG webOS</li>
-                    <li>Репозиторий приложений Homebrew</li>
-                    <li>Обновления и новые релизы на GitHub</li>
-                </ul>
-
-                <div class="repo-block">
-                    <p class="repo-caption">Homebrew Channel · Repository URL</p>
-                    <div class="repo-address">
-                        <code id="repo-url">{repoUrl}</code>
-                        <button class="copy-button" id="copy-repo" type="button">COPY</button>
-                    </div>
-                    <p class="mirror">Зеркало: <a href="https://sobolevcode.vercel.app/repo.json" target="_blank" rel="noopener noreferrer">sobolevcode.vercel.app/repo.json</a></p>
-                </div>
-
-                <div class="contacts-block">
-                    <p class="repo-caption">Контакты и ресурсы</p>
-                    <ul class="contacts-list">
-                        <li><a href="https://github.com/sobolevcode" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span>github.com/sobolevcode ↗</span></a></li>
-                        <li><a href="https://t.me/sobolevcode" target="_blank" rel="noopener noreferrer"><span>Telegram-канал</span><span>@sobolevcode ↗</span></a></li>
-                        <li><a href="https://t.me/sobolevcodechat" target="_blank" rel="noopener noreferrer"><span>Чат в Telegram</span><span>@sobolevcodechat ↗</span></a></li>
-                    </ul>
-                </div>
-            </section>
-
-            <section class="card project-card" id="projects" aria-labelledby="project-title">
-                <div class="project-head">
-                    <div>
-                        <p class="card-label">02 / Featured project</p>
-                        <h2 class="card-title" id="project-title">ProxyTune</h2>
-                    </div>
-                    <span class="version">v2.4.0</span>
-                </div>
-
-                <p class="project-meta">LG webOS 4.0+ &nbsp;·&nbsp; ROOT &nbsp;·&nbsp; JSON &nbsp;·&nbsp; AWG</p>
-                <p class="project-description">Менеджер сетевых конфигураций и подписок для телевизоров LG Smart TV с удобным управлением со смартфона.</p>
-
-                <ul class="project-list">
-                    <li>Управление сетевыми профилями</li>
-                    <li>Поддержка JSON-профилей и подписок</li>
-                    <li>Поддержка AmneziaWG</li>
-                    <li>Управление с мобильного устройства</li>
-                </ul>
-
-                <p class="requirements">Требования: webOS 4.0+ и Root (<a href="https://cani.rootmy.tv/" target="_blank" rel="noopener noreferrer">проверить совместимость</a>). Рекомендуется отключить IPv6 и указать DNS 1.1.1.1.</p>
-
-                <div class="project-actions">
-                    <a href="https://github.com/sobolevcode/ProxyTune" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                    <a href="https://github.com/sobolevcode/ProxyTune/releases" target="_blank" rel="noopener noreferrer">Все релизы ↗</a>
-                    <a class="download-link" href="https://github.com/sobolevcode/ProxyTune/releases/download/v2.4.0/com.proxytune_2.4.0_all.ipk" target="_blank" rel="noopener noreferrer">
-                        <span>Скачать ProxyTune v2.4.0 (.ipk)</span>
-                        <span aria-hidden="true">↗</span>
-                    </a>
-                </div>
-            </section>
+        <div class="journal-footer">
+          <a class="journal-all" href="/blog/">ВСЕ ПУБЛИКАЦИИ ↗</a>
         </div>
+      </>
+    ) : (
+      <p class="intro">Новые публикации скоро появятся.</p>
+    )}
+  </section>
 
-        <!-- Последние публикации из блога -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    Адрес скопирован
+  </div>
+</BaseLayout>
 
-        <section class="journal-section" aria-labelledby="journal-title">
-            <div class="journal-heading">
-                <h2 class="journal-title" id="journal-title">Последние публикации</h2>
-                <span class="journal-label">03 / Journal</span>
-            </div>
+<script>
+  const copyButton = document.getElementById("copy-repo");
+  const repoUrl = document.getElementById("repo-url");
+  const toast = document.getElementById("toast");
 
-            {latestPosts.length > 0 ? (
-                <>
-                    <div class="journal-grid">
-                        {latestPosts.map((post) => (
-                            <a
-                                class="journal-card"
-                                href={`/blog/${post.id}/`}
-                                aria-label={`Читать статью: ${post.data.title}`}
-                            >
-                                <div class="journal-meta">
-                                    <span class="journal-category">{post.data.category}</span>
-                                    <time datetime={post.data.pubDate.toISOString()}>
-                                        {formatDate(post.data.pubDate)}
-                                    </time>
-                                </div>
+  if (copyButton && repoUrl && toast) {
+    copyButton.addEventListener("click", async () => {
+      const value = repoUrl.textContent?.trim() ?? "";
+      if (!value) return;
 
-                                <h3>{post.data.title}</h3>
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = value;
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        document.execCommand("copy");
+        temporaryInput.remove();
+      }
 
-                                <p>{post.data.description}</p>
+      copyButton.textContent = "COPIED ✓";
+      toast.classList.add("show");
 
-                                <div class="journal-bottom">
-                                    <div class="journal-tags">
-                                        {post.data.tags.slice(0, 3).map((tag) => (
-                                            <span>#{tag}</span>
-                                        ))}
-                                    </div>
-                                    <span class="journal-read">Читать <span>↗</span></span>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
+      setTimeout(() => {
+        toast.classList.remove("show");
+        copyButton.textContent = "COPY";
+      }, 1800);
+    });
+  }
+</script>
 
-                    <div class="journal-footer">
-                        <a class="journal-all" href="/blog/">ВСЕ ПУБЛИКАЦИИ ↗</a>
-                    </div>
-                </>
-            ) : (
-                <p class="intro">Новые публикации скоро появятся.</p>
-            )}
-        </section>
+<style>
+  .hero {
+    position: relative;
+    min-height: 178px;
+    display: flex;
+    align-items: center;
+    padding: 27px 30px;
+    overflow: hidden;
+    border: 1px solid var(--ink);
+    background: var(--sage);
+  }
 
-        <footer class="contact-row">
-            <div>© <span id="year">{year}</span> SobolevCode</div>
-            <nav class="contact-links" aria-label="Контакты и ресурсы">
-                <a href="https://github.com/sobolevcode" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                <a href="https://t.me/sobolevcode" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
-                <a href="https://t.me/sobolevcodechat" target="_blank" rel="noopener noreferrer">Чат ↗</a>
-            </nav>
-        </footer>
-    </main>
+  .hero::before {
+    position: absolute;
+    top: -90px;
+    right: 8%;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(38, 61, 52, 0.18);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 24px rgba(38, 61, 52, 0.035),
+      0 0 0 50px rgba(38, 61, 52, 0.025);
+    content: "";
+  }
 
-    <div class="toast" id="toast" role="status" aria-live="polite">Адрес скопирован</div>
+  .hero::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 42%;
+    height: 100%;
+    background-image: radial-gradient(rgba(38, 61, 52, 0.22) 0.8px, transparent 0.8px);
+    background-size: 6px 6px;
+    opacity: 0.32;
+    mask-image: linear-gradient(90deg, transparent, black);
+    content: "";
+  }
 
-    <script>
-        const copyButton = document.getElementById("copy-repo");
-        const repoUrl = document.getElementById("repo-url");
-        const toast = document.getElementById("toast");
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 690px;
+  }
 
-        if (copyButton && repoUrl && toast) {
-            copyButton.addEventListener("click", async () => {
-                const value = repoUrl.textContent.trim();
+  .hero-kicker {
+    margin: 0 0 8px;
+    color: var(--forest);
+    font: 500 10px var(--mono);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
 
-                try {
-                    await navigator.clipboard.writeText(value);
-                } catch {
-                    const temporaryInput = document.createElement("textarea");
-                    temporaryInput.value = value;
-                    temporaryInput.style.position = "fixed";
-                    temporaryInput.style.opacity = "0";
-                    document.body.appendChild(temporaryInput);
-                    temporaryInput.select();
-                    document.execCommand("copy");
-                    temporaryInput.remove();
-                }
+  h1 {
+    margin: 0;
+    color: var(--forest-deep);
+    font: 600 clamp(42px, 8vw, 76px) / 0.98 var(--display);
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+  }
 
-                copyButton.textContent = "COPIED ✓";
-                toast.classList.add("show");
+  h1 span {
+    color: var(--clay);
+  }
 
-                setTimeout(() => {
-                    toast.classList.remove("show");
-                    copyButton.textContent = "COPY";
-                }, 1800);
-            });
-        }
-    </script>
-</body>
-</html>
+  .hero-subtitle {
+    margin: 12px 0 0;
+    color: #344b40;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .hero-index {
+    position: absolute;
+    right: 26px;
+    bottom: 18px;
+    z-index: 1;
+    color: rgba(38, 61, 52, 0.72);
+    font: 400 10px var(--mono);
+    letter-spacing: 0.1em;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.72fr);
+    gap: 13px;
+    margin-top: 32px;
+    align-items: stretch;
+  }
+
+  .card {
+    min-width: 0;
+    border: 1px solid var(--ink);
+  }
+
+  .about-card {
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    background: var(--paper-light);
+  }
+
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 23px;
+    color: var(--white);
+    background: var(--forest-deep);
+  }
+
+  .card-label {
+    margin: 0 0 8px;
+    color: var(--clay);
+    font: 500 10px var(--mono);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .card-title {
+    margin: 0 0 12px;
+    font: 500 clamp(26px, 3.6vw, 36px) / 1.05 var(--display);
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+
+  .about-card .card-title {
+    color: var(--ink);
+  }
+
+  .intro {
+    margin: 0 0 16px;
+    color: #626c62;
+    font-size: 12px;
+  }
+
+  .feature-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .feature-list li {
+    display: grid;
+    grid-template-columns: 15px 1fr;
+    gap: 7px;
+    align-items: start;
+    color: #4e5b51;
+    font-size: 11.5px;
+  }
+
+  .feature-list li::before {
+    color: #789477;
+    content: "✓";
+    font-weight: 700;
+  }
+
+  .repo-block {
+    margin-top: auto;
+    padding-top: 21px;
+  }
+
+  .repo-caption {
+    margin: 0 0 7px;
+    color: var(--muted);
+    font: 400 9px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .repo-address {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px;
+    border: 1px solid #d1d0c4;
+    background: #f3f1e8;
+  }
+
+  .repo-address code {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+    color: var(--forest);
+    font: 400 9px var(--mono);
+  }
+
+  .copy-button {
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    border: 1px solid var(--forest);
+    color: var(--forest);
+    background: transparent;
+    font: 500 9px var(--mono);
+    cursor: pointer;
+  }
+
+  .copy-button:hover {
+    color: var(--white);
+    background: var(--forest);
+  }
+
+  .mirror {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .mirror a {
+    text-decoration: underline;
+  }
+
+  .contacts-block {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #d1d0c4;
+  }
+
+  .contacts-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contacts-list a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    color: #4e5b51;
+    font-size: 11px;
+  }
+
+  .contacts-list a span:last-child {
+    color: var(--forest);
+    font: 400 10px var(--mono);
+    text-align: right;
+  }
+
+  .project-card::after {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    width: 110px;
+    height: 110px;
+    border: 1px solid rgba(220, 227, 214, 0.12);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 15px rgba(220, 227, 214, 0.025),
+      0 0 0 30px rgba(220, 227, 214, 0.02);
+    content: "";
+    pointer-events: none;
+  }
+
+  .project-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .project-card .card-label {
+    color: #c7a08c;
+  }
+
+  .project-card .card-title {
+    margin-bottom: 5px;
+    color: var(--white);
+    font-size: clamp(32px, 4vw, 43px);
+  }
+
+  .version {
+    padding: 5px 8px;
+    border: 1px solid rgba(220, 227, 214, 0.24);
+    color: #d8e0d5;
+    font: 400 9px var(--mono);
+  }
+
+  .project-meta {
+    position: relative;
+    z-index: 1;
+    margin: 5px 0 15px;
+    color: #b6c6b8;
+    font: 400 10px var(--mono);
+    line-height: 1.8;
+  }
+
+  .project-description {
+    position: relative;
+    z-index: 1;
+    max-width: 420px;
+    margin: 0 0 14px;
+    color: #e0e7dc;
+    font-size: 12px;
+  }
+
+  .project-list {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project-list li {
+    display: flex;
+    gap: 8px;
+    color: #c8d3c8;
+    font-size: 11px;
+  }
+
+  .project-list li::before {
+    color: #c7a08c;
+    content: "✓";
+  }
+
+  .requirements {
+    position: relative;
+    z-index: 1;
+    margin: 12px 0 0;
+    color: #a8b9aa;
+    font-size: 10px;
+  }
+
+  .requirements a {
+    color: #d9c1b1;
+    text-decoration: underline;
+  }
+
+  .project-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 15px;
+    margin-top: auto;
+    padding-top: 19px;
+  }
+
+  .project-actions a {
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .project-actions .download-link {
+    display: flex;
+    flex: 1 1 100%;
+    min-height: 39px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    color: var(--forest-deep);
+    background: var(--sage-light);
+  }
+
+  .project-actions .download-link:hover {
+    color: var(--forest-deep);
+    background: #edf0e7;
+  }
+
+  .journal-section {
+    margin-top: 32px;
+  }
+
+  .journal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 14px;
+  }
+
+  .journal-title {
+    margin: 0;
+    color: var(--ink);
+    font: 500 25px / 1.2 var(--display);
+  }
+
+  .journal-label {
+    color: var(--muted);
+    font: 400 9px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .journal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .journal-card {
+    min-width: 0;
+    min-height: 175px;
+    display: flex;
+    flex-direction: column;
+    padding: 19px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: var(--paper-light);
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  }
+
+  .journal-card:hover {
+    border-color: var(--forest);
+    color: var(--ink);
+    background: var(--white);
+    transform: translateY(-2px);
+  }
+
+  .journal-card:focus-visible {
+    outline: 2px solid var(--forest);
+    outline-offset: 3px;
+  }
+
+  .journal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 7px;
+    color: var(--muted);
+    font: 400 9px var(--mono);
+    text-transform: uppercase;
+  }
+
+  .journal-category {
+    color: var(--clay);
+  }
+
+  .journal-card h3 {
+    margin: 18px 0 8px;
+    font: 500 23px / 1.2 var(--display);
+  }
+
+  .journal-card p {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .journal-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .journal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--muted);
+    font: 400 9px var(--mono);
+  }
+
+  .journal-read {
+    flex-shrink: 0;
+    color: var(--forest);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .journal-read span {
+    color: var(--clay);
+  }
+
+  .journal-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 13px;
+  }
+
+  .journal-all {
+    color: var(--forest);
+    font: 500 10px var(--mono);
+    letter-spacing: 0.05em;
+  }
+
+  .journal-all:hover {
+    color: var(--clay);
+  }
+
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 5;
+    padding: 10px 14px;
+    border: 1px solid var(--forest);
+    color: var(--white);
+    background: var(--forest);
+    font: 400 11px var(--mono);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: 0.2s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 700px) {
+    .columns {
+      grid-template-columns: 1fr;
+      margin-top: 18px;
+    }
+
+    .repo-block {
+      margin-top: 18px;
+    }
+
+    .project-card {
+      min-height: 350px;
+    }
+
+    .hero {
+      min-height: 155px;
+      padding: 24px 21px;
+    }
+
+    .hero-index {
+      right: 16px;
+      bottom: 12px;
+    }
+
+    .journal-section {
+      margin-top: 25px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .journal-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .journal-card {
+      min-height: 160px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .hero {
+      min-height: 145px;
+    }
+
+    h1 {
+      font-size: clamp(39px, 12vw, 54px);
+    }
+
+    .about-card,
+    .project-card {
+      padding: 18px;
+    }
+
+    .project-card::after {
+      right: 10px;
+      width: 80px;
+      height: 80px;
+    }
+
+    .journal-card {
+      padding: 17px;
+    }
+
+    .journal-heading {
+      align-items: baseline;
+    }
+
+    .journal-title {
+      font-size: 23px;
+    }
+  }
+</style>

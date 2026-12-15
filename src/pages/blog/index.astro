@@ -1,9 +1,10 @@
-
 ---
 import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
 
 const categories = [
   "Все записи",
@@ -19,241 +20,176 @@ const formatDate = (date: Date) =>
     month: "long",
     year: "numeric",
   }).format(date);
+
+const pluralize = (n: number, one: string, few: string, many: string) => {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} ${one}`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${n} ${few}`;
+  }
+  return `${n} ${many}`;
+};
 ---
 
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Заметки о разработке, технологиях, инструментах и собственных проектах."
-    />
-    <title>Блог — SobolevCode</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
+<BaseLayout
+  title="Блог — SobolevCode"
+  description="Заметки о разработке, технологиях, инструментах и собственных проектах."
+  activeNav="blog"
+  headerBordered
+>
+  <section class="intro">
+    <p class="eyebrow">SOBOLEVCODE / JOURNAL</p>
+    <h1>Блог<span>.</span></h1>
+    <p class="description">
+      Проекты, разработка, полезные инструменты и мысли о технологиях. Записываю
+      то, что создаю, изучаю и нахожу интересным.
+    </p>
+    <div class="stats">
+      <span>{pluralize(posts.length, "публикация", "публикации", "публикаций")}</span>
+      <span>{pluralize(categories.length - 1, "категория", "категории", "категорий")}</span>
+      <span>Личный технический журнал</span>
+    </div>
+  </section>
 
-  <body>
-    <main class="page">
-      <header class="topbar">
-        <a class="brand" href="/">SOBOLEV<span>CODE</span></a>
-        <nav>
-          <a href="/">Главная</a>
-          <a class="active" href="/blog/">Блог</a>
-          <a href="https://github.com/sobolevcode" target="_blank" rel="noreferrer">GitHub ↗</a>
-        </nav>
-      </header>
+  <section class="posts-section">
+    <div class="section-heading">
+      <h2>Публикации</h2>
+      <span class="mono">LATEST ENTRIES</span>
+    </div>
 
-      <section class="intro">
-        <p class="eyebrow">SOBOLEVCODE / JOURNAL</p>
-        <h1>Блог<span>.</span></h1>
-        <p class="description">
-          Проекты, разработка, полезные инструменты и мысли о технологиях.
-          Записываю то, что создаю, изучаю и нахожу интересным.
-        </p>
-        <div class="stats">
-          <span>{posts.length} публикаций</span>
-          <span>4 категории</span>
-          <span>Личный технический журнал</span>
-        </div>
-      </section>
+    <div class="controls">
+      <div class="filters" aria-label="Фильтр по категориям">
+        {categories.map((category, index) => (
+          <button
+            class:list={["filter", { selected: index === 0 }]}
+            type="button"
+            data-filter={index === 0 ? "all" : category}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
 
-      <section class="posts-section">
-        <div class="section-heading">
-          <h2>Публикации</h2>
-          <span class="mono">LATEST ENTRIES</span>
-        </div>
+      <input
+        class="search"
+        type="search"
+        id="post-search"
+        placeholder="Поиск по статьям..."
+        aria-label="Поиск по статьям"
+      />
+    </div>
 
-        <div class="controls">
-          <div class="filters" aria-label="Фильтр по категориям">
-            {categories.map((category, index) => (
-              <button
-                class:list={["filter", { selected: index === 0 }]}
-                type="button"
-                data-filter={index === 0 ? "all" : category}
-              >
-                {category}
-              </button>
-            ))}
+    <div class="posts" id="posts">
+      {posts.map((post) => (
+        <a
+          class="post-card"
+          href={`/blog/${post.id}/`}
+          data-category={post.data.category}
+          data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(" ")}`.toLowerCase()}
+          aria-label={`Читать статью: ${post.data.title}`}
+        >
+          <div class="post-meta">
+            <span class="category">{post.data.category}</span>
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
           </div>
 
-          <input
-            class="search"
-            type="search"
-            id="post-search"
-            placeholder="Поиск по статьям..."
-            aria-label="Поиск по статьям"
-          />
-        </div>
+          <h3>{post.data.title}</h3>
+          <p>{post.data.description}</p>
 
-        <div class="posts" id="posts">
-          {posts.map((post) => (
-            <a
-              class="post-card"
-              href={`/blog/${post.id}/`}
-              data-category={post.data.category}
-              data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(" ")}`.toLowerCase()}
-              aria-label={`Читать статью: ${post.data.title}`}
-            >
-              <div class="post-meta">
-                <span class="category">{post.data.category}</span>
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {formatDate(post.data.pubDate)}
-                </time>
-              </div>
+          <div class="post-bottom">
+            <div class="tags">
+              {post.data.tags.map((tag) => (
+                <span>#{tag}</span>
+              ))}
+            </div>
+            <span class="read-more">Читать <span>↗</span></span>
+          </div>
+        </a>
+      ))}
+    </div>
 
-              <h3>{post.data.title}</h3>
+    <p class="empty" id="empty" hidden>
+      Ничего не найдено. Попробуй изменить запрос.
+    </p>
+  </section>
+</BaseLayout>
 
-              <p>{post.data.description}</p>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const search = document.querySelector<HTMLInputElement>("#post-search");
+  const cards = document.querySelectorAll<HTMLElement>(".post-card");
+  const empty = document.querySelector<HTMLElement>("#empty");
 
-              <div class="post-bottom">
-                <div class="tags">
-                  {post.data.tags.map((tag) => <span>#{tag}</span>)}
-                </div>
-                <span class="read-more">Читать <span>↗</span></span>
-              </div>
-            </a>
-          ))}
-        </div>
+  let activeCategory = "all";
 
-        <p class="empty" id="empty" hidden>Ничего не найдено. Попробуй изменить запрос.</p>
-      </section>
+  function updatePosts() {
+    const query = search?.value.trim().toLowerCase() ?? "";
+    let visible = 0;
 
-      <footer>
-        <span>© {new Date().getFullYear()} SOBOLEVCODE</span>
-        <span>BUILT WITH CURIOSITY.</span>
-      </footer>
-    </main>
+    cards.forEach((card) => {
+      const category = card.dataset.category;
+      const text = card.dataset.search ?? "";
+      const categoryMatch = activeCategory === "all" || category === activeCategory;
+      const searchMatch = text.includes(query);
+      const show = categoryMatch && searchMatch;
 
-    <script>
-      const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
-      const search = document.querySelector<HTMLInputElement>("#post-search");
-      const cards = document.querySelectorAll<HTMLElement>(".post-card");
-      const empty = document.querySelector<HTMLElement>("#empty");
+      card.hidden = !show;
+      if (show) visible++;
+    });
 
-      let activeCategory = "all";
+    if (empty) empty.hidden = visible !== 0;
+  }
 
-      function updatePosts() {
-        const query = search?.value.trim().toLowerCase() ?? "";
-        let visible = 0;
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      activeCategory = button.dataset.filter ?? "all";
 
-        cards.forEach((card) => {
-          const category = card.dataset.category;
-          const text = card.dataset.search ?? "";
-          const categoryMatch = activeCategory === "all" || category === activeCategory;
-          const searchMatch = text.includes(query);
-          const show = categoryMatch && searchMatch;
+      buttons.forEach((item) => item.classList.remove("selected"));
+      button.classList.add("selected");
 
-          card.hidden = !show;
-          if (show) visible++;
-        });
+      updatePosts();
+    });
+  });
 
-        if (empty) empty.hidden = visible !== 0;
-      }
-
-      buttons.forEach((button) => {
-        button.addEventListener("click", () => {
-          activeCategory = button.dataset.filter ?? "all";
-
-          buttons.forEach((item) => item.classList.remove("selected"));
-          button.classList.add("selected");
-
-          updatePosts();
-        });
-      });
-
-      search?.addEventListener("input", updatePosts);
-    </script>
-  </body>
-</html>
+  search?.addEventListener("input", updatePosts);
+</script>
 
 <style>
-  :root {
-    --paper: #f3f0e7;
-    --paper-light: #faf8f1;
-    --ink: #202923;
-    --forest: #263d34;
-    --sage: #a9b8a5;
-    --sage-light: #dce3d6;
-    --clay: #c77b5d;
-    --muted: #737b70;
-    --line: #b9b9aa;
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: "DM Sans", sans-serif;
-  }
-
-  a { color: inherit; text-decoration: none; }
-
-  .page {
-    width: min(965px, calc(100% - 40px));
-    margin: 0 auto;
-  }
-
-  .topbar {
-    min-height: 76px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .brand {
-    font-family: "Oswald", sans-serif;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: .04em;
-  }
-
-  .brand span { color: var(--clay); }
-
-  nav { display: flex; gap: 27px; }
-
-  nav a {
-    color: var(--muted);
-    font-size: 13px;
-    transition: color .2s;
-  }
-
-  nav a:hover, nav a.active { color: var(--forest); }
-  nav a.active { font-weight: 700; }
-
   .intro {
-    padding: 75px 0 48px;
+    padding: 56px 0 44px;
     border-bottom: 1px solid var(--line);
   }
 
-  .eyebrow, .mono, .stats, .post-meta, footer {
-    font-family: "IBM Plex Mono", monospace;
+  .eyebrow,
+  .mono,
+  .stats,
+  .post-meta {
+    font-family: var(--mono);
     text-transform: uppercase;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
     font-size: 10px;
   }
 
-  .eyebrow { color: var(--clay); margin: 0 0 18px; }
+  .eyebrow {
+    color: var(--clay);
+    margin: 0 0 18px;
+  }
 
   h1 {
     margin: 0;
-    font-family: "Oswald", sans-serif;
+    font-family: var(--display);
     font-size: clamp(58px, 10vw, 94px);
-    line-height: .98;
+    line-height: 0.98;
     font-weight: 600;
-    letter-spacing: -.025em;
+    letter-spacing: -0.025em;
   }
 
-  h1 span { color: var(--clay); }
+  h1 span {
+    color: var(--clay);
+  }
 
   .description {
     max-width: 570px;
@@ -276,7 +212,9 @@ const formatDate = (date: Date) =>
     margin-right: 8px;
   }
 
-  .posts-section { padding: 42px 0 70px; }
+  .posts-section {
+    padding: 42px 0 48px;
+  }
 
   .section-heading {
     display: flex;
@@ -287,12 +225,14 @@ const formatDate = (date: Date) =>
 
   h2 {
     margin: 0;
-    font-family: "Oswald", sans-serif;
+    font-family: var(--display);
     font-size: 27px;
     font-weight: 500;
   }
 
-  .mono { color: var(--muted); }
+  .mono {
+    color: var(--muted);
+  }
 
   .controls {
     display: flex;
@@ -301,7 +241,11 @@ const formatDate = (date: Date) =>
     margin-bottom: 22px;
   }
 
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 
   .filter {
     padding: 9px 13px;
@@ -309,12 +253,13 @@ const formatDate = (date: Date) =>
     border-radius: 2px;
     background: transparent;
     color: var(--muted);
-    font: 500 12px "DM Sans", sans-serif;
+    font: 500 12px var(--sans);
     cursor: pointer;
-    transition: .2s;
+    transition: 0.2s;
   }
 
-  .filter:hover, .filter.selected {
+  .filter:hover,
+  .filter.selected {
     background: var(--forest);
     border-color: var(--forest);
     color: var(--paper-light);
@@ -328,10 +273,12 @@ const formatDate = (date: Date) =>
     outline: none;
     background: var(--paper-light);
     color: var(--ink);
-    font: 13px "DM Sans", sans-serif;
+    font: 13px var(--sans);
   }
 
-  .search:focus { border-color: var(--forest); }
+  .search:focus {
+    border-color: var(--forest);
+  }
 
   .posts {
     display: grid;
@@ -348,12 +295,13 @@ const formatDate = (date: Date) =>
     background: var(--paper-light);
     color: var(--ink);
     cursor: pointer;
-    transition: border-color .2s, transform .2s, background .2s;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
   }
 
   .post-card:hover {
     border-color: var(--forest);
-    background: #fffdf7;
+    color: var(--ink);
+    background: var(--white);
     transform: translateY(-2px);
   }
 
@@ -362,7 +310,9 @@ const formatDate = (date: Date) =>
     outline-offset: 3px;
   }
 
-  .post-card[hidden] { display: none; }
+  .post-card[hidden] {
+    display: none;
+  }
 
   .post-meta {
     display: flex;
@@ -373,18 +323,22 @@ const formatDate = (date: Date) =>
     font-size: 9px;
   }
 
-  .category { color: var(--clay); }
+  .category {
+    color: var(--clay);
+  }
 
   h3 {
     margin: 22px 0 9px;
-    font-family: "Oswald", sans-serif;
+    font-family: var(--display);
     font-size: 23px;
     font-weight: 500;
     line-height: 1.2;
-    transition: color .2s;
+    transition: color 0.2s;
   }
 
-  .post-card:hover h3 { color: var(--clay); }
+  .post-card:hover h3 {
+    color: var(--clay);
+  }
 
   .post-card > p {
     margin: 0 0 24px;
@@ -406,7 +360,7 @@ const formatDate = (date: Date) =>
     flex-wrap: wrap;
     gap: 7px;
     color: var(--muted);
-    font: 9px "IBM Plex Mono", monospace;
+    font: 9px var(--mono);
   }
 
   .read-more {
@@ -416,7 +370,9 @@ const formatDate = (date: Date) =>
     font-weight: 700;
   }
 
-  .read-more span { color: var(--clay); }
+  .read-more span {
+    color: var(--clay);
+  }
 
   .empty {
     padding: 35px 0;
@@ -425,30 +381,21 @@ const formatDate = (date: Date) =>
     font-size: 13px;
   }
 
-  footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 23px 0;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-  }
-
   @media (max-width: 650px) {
-    .page { width: min(100% - 30px, 965px); }
-    .topbar { min-height: 66px; }
-    nav { gap: 14px; }
-    nav a { font-size: 12px; }
-    .intro { padding: 55px 0 36px; }
-    .posts { grid-template-columns: 1fr; }
-    .post-card { min-height: 195px; }
-    .section-heading { align-items: center; }
-    footer { font-size: 8px; }
-  }
+    .intro {
+      padding: 40px 0 32px;
+    }
 
-  @media (max-width: 390px) {
-    .brand { font-size: 18px; }
-    nav { gap: 10px; }
-    nav a { font-size: 11px; }
+    .posts {
+      grid-template-columns: 1fr;
+    }
+
+    .post-card {
+      min-height: 195px;
+    }
+
+    .section-heading {
+      align-items: center;
+    }
   }
 </style>

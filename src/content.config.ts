@@ -16,6 +16,8 @@ const blog = defineCollection({
       "Инструменты",
       "Мысли и заметки",
     ]),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
