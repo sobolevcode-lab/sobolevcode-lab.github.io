@@ -1,7 +1,20 @@
 
 ---
+import { getCollection } from "astro:content";
+
 const year = new Date().getFullYear();
 const repoUrl = "https://sobolevcode.github.io/repo.json";
+
+const latestPosts = (await getCollection("blog", ({ data }) => !data.draft))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .slice(0, 2);
+
+const formatDate = (date: Date) =>
+    new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(date);
 ---
 
 <!DOCTYPE html>
@@ -483,6 +496,126 @@ const repoUrl = "https://sobolevcode.github.io/repo.json";
             background: #edf0e7;
         }
 
+        /* Последние публикации */
+
+        .journal-section {
+            margin-top: 32px;
+        }
+
+        .journal-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 14px;
+        }
+
+        .journal-title {
+            margin: 0;
+            color: var(--ink);
+            font: 500 25px/1.2 var(--display);
+        }
+
+        .journal-label {
+            color: var(--muted);
+            font: 400 9px var(--mono);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .journal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .journal-card {
+            min-width: 0;
+            min-height: 175px;
+            display: flex;
+            flex-direction: column;
+            padding: 19px;
+            border: 1px solid var(--line);
+            color: var(--ink);
+            background: var(--paper-light);
+            transition: border-color .2s, transform .2s, background .2s;
+        }
+
+        .journal-card:hover {
+            border-color: var(--forest);
+            color: var(--ink);
+            background: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .journal-card:focus-visible {
+            outline: 2px solid var(--forest);
+            outline-offset: 3px;
+        }
+
+        .journal-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 7px;
+            color: var(--muted);
+            font: 400 9px var(--mono);
+            text-transform: uppercase;
+        }
+
+        .journal-category { color: var(--clay); }
+
+        .journal-card h3 {
+            margin: 18px 0 8px;
+            font: 500 23px/1.2 var(--display);
+        }
+
+        .journal-card p {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .journal-bottom {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .journal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            color: var(--muted);
+            font: 400 9px var(--mono);
+        }
+
+        .journal-read {
+            flex-shrink: 0;
+            color: var(--forest);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .journal-read span { color: var(--clay); }
+
+        .journal-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 13px;
+        }
+
+        .journal-all {
+            color: var(--forest);
+            font: 500 10px var(--mono);
+            letter-spacing: .05em;
+        }
+
+        .journal-all:hover { color: var(--clay); }
+
         .contact-row {
             display: flex;
             flex-wrap: wrap;
@@ -530,6 +663,12 @@ const repoUrl = "https://sobolevcode.github.io/repo.json";
             .hero-index { right: 16px; bottom: 12px; }
             .brand-right { gap: 12px; }
             .brand-status { display: none; }
+            .journal-section { margin-top: 25px; }
+        }
+
+        @media (max-width: 600px) {
+            .journal-grid { grid-template-columns: 1fr; }
+            .journal-card { min-height: 160px; }
         }
 
         @media (max-width: 420px) {
@@ -540,6 +679,9 @@ const repoUrl = "https://sobolevcode.github.io/repo.json";
             .about-card, .project-card { padding: 18px; }
             .project-card::after { right: 10px; width: 80px; height: 80px; }
             .contact-row { flex-direction: column; }
+            .journal-card { padding: 17px; }
+            .journal-heading { align-items: baseline; }
+            .journal-title { font-size: 23px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -642,6 +784,55 @@ const repoUrl = "https://sobolevcode.github.io/repo.json";
                 </div>
             </section>
         </div>
+
+        <!-- Последние публикации из блога -->
+
+        <section class="journal-section" aria-labelledby="journal-title">
+            <div class="journal-heading">
+                <h2 class="journal-title" id="journal-title">Последние публикации</h2>
+                <span class="journal-label">03 / Journal</span>
+            </div>
+
+            {latestPosts.length > 0 ? (
+                <>
+                    <div class="journal-grid">
+                        {latestPosts.map((post) => (
+                            <a
+                                class="journal-card"
+                                href={`/blog/${post.id}/`}
+                                aria-label={`Читать статью: ${post.data.title}`}
+                            >
+                                <div class="journal-meta">
+                                    <span class="journal-category">{post.data.category}</span>
+                                    <time datetime={post.data.pubDate.toISOString()}>
+                                        {formatDate(post.data.pubDate)}
+                                    </time>
+                                </div>
+
+                                <h3>{post.data.title}</h3>
+
+                                <p>{post.data.description}</p>
+
+                                <div class="journal-bottom">
+                                    <div class="journal-tags">
+                                        {post.data.tags.slice(0, 3).map((tag) => (
+                                            <span>#{tag}</span>
+                                        ))}
+                                    </div>
+                                    <span class="journal-read">Читать <span>↗</span></span>
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+
+                    <div class="journal-footer">
+                        <a class="journal-all" href="/blog/">ВСЕ ПУБЛИКАЦИИ ↗</a>
+                    </div>
+                </>
+            ) : (
+                <p class="intro">Новые публикации скоро появятся.</p>
+            )}
+        </section>
 
         <footer class="contact-row">
             <div>© <span id="year">{year}</span> SobolevCode</div>
