@@ -223,7 +223,7 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
     border: 1px solid var(--line);
     background: var(--paper-light);
     font-size: 16px;
-    line-height: 1.75;
+    line-height: 1.55;
   }
 
   .article-content :global(h2),
@@ -244,6 +244,9 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
 
   .article-content :global(p) {
     margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.55;
   }
 
   .article-content :global(a) {
@@ -377,6 +380,10 @@ const formattedDate = new Intl.DateTimeFormat("ru-RU", {
       margin-top: 25px;
       margin-bottom: 45px;
       padding: 25px 20px;
+      font-size: 15px;
+    }
+
+    .article-content :global(p) {
       font-size: 15px;
     }
 
